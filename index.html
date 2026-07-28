@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PGC Site Log — Prime Groove Construction</title>
+<meta name="theme-color" content="#10243E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PGC Site Log">
+
+<style>
+  :root{
+    --navy:#10243E;
+    --navy-deep:#0B1A2E;
+    --gold:#C9A24B;
+    --gold-soft:#E4CE9A;
+    --paper:#F6F3EC;
+    --sheet:#FFFFFF;
+    --line:#D8D2C4;
+    --ink:#1C2430;
+    --muted:#6B7280;
+    --hazard:#B4452F;
+    --ok:#2E7D4F;
+    --radius:14px;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--paper);color:var(--ink);
+    padding-bottom:84px; /* room for tab bar */
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit}
+  textarea,input,select{font-family:inherit;font-size:16px} /* 16px prevents iOS zoom */
+
+  /* ---------- Header ---------- */
+  header.app{
+    background:var(--navy);color:#fff;
+    padding:14px 16px 12px;
+    position:sticky;top:0;z-index:20;
+    border-bottom:3px solid var(--gold);
+  }
+  .brandrow{display:flex;align-items:center;gap:10px}
+  .brandmark{
+    width:38px;height:38px;flex:0 0 38px;border:2px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:13px;letter-spacing:.5px;color:var(--gold);
+    border-radius:6px;
+  }
+  .brandname{font-weight:800;font-size:15px;letter-spacing:.4px;text-transform:uppercase;line-height:1.1}
+  .brandsub{font-size:10.5px;color:var(--gold-soft);letter-spacing:1.6px;text-transform:uppercase;margin-top:2px}
+  .projline{
+    margin-top:10px;font-family:var(--mono);font-size:12px;color:#C7D2E2;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .projline b{color:#fff;font-weight:600}
+
+  /* ---------- Layout ---------- */
+  main{padding:16px;max-width:640px;margin:0 auto}
+  .view{display:none}
+  .view.active{display:block}
+  h2.viewtitle{
+    font-size:12px;letter-spacing:2.2px;text-transform:uppercase;color:var(--muted);
+    margin:2px 0 14px;font-weight:700;
+  }
+  h2.viewtitle span{color:var(--navy)}
+
+  /* ---------- Cards / sheets ---------- */
+  .sheet{
+    background:var(--sheet);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin-bottom:14px;
+    box-shadow:0 1px 2px rgba(16,36,62,.05);
+  }
+  .fieldlabel{
+    display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--muted);font-weight:700;margin:0 0 6px;
+  }
+  .textinput,textarea.textinput,select.textinput{
+    width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;
+    background:#FCFBF7;color:var(--ink);
+  }
+  .textinput:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+  textarea.textinput{min-height:88px;resize:vertical;line-height:1.45}
+  .fgroup{margin-bottom:16px}
+
+  /* weather chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:1.5px solid var(--line);background:#FCFBF7;border-radius:999px;
+    padding:9px 14px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;
+  }
+  .chip.sel{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chip.sel .wemoji{filter:none}
+
+  /* workforce rows */
+  .wf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .wf:last-child{border-bottom:none}
+  .wf .trade{font-size:14.5px;font-weight:600}
+  .stepper{display:flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:#FCFBF7}
+  .stepper button{
+    width:44px;height:42px;border:none;background:transparent;font-size:22px;font-weight:700;color:var(--navy);cursor:pointer;
+  }
+  .stepper button:active{background:var(--gold-soft)}
+  .stepper .num{width:44px;text-align:center;font-family:var(--mono);font-size:16px;font-weight:700}
+  .wf-total{
+    display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;
+    border-top:2px solid var(--navy);font-weight:800;
+  }
+  .wf-total .n{font-family:var(--mono);font-size:20px;color:var(--navy)}
+
+  /* materials */
+  .matrow{display:grid;grid-template-columns:1fr 64px 78px 34px;gap:6px;margin-bottom:6px}
+  .matrow input{padding:10px 8px;border:1.5px solid var(--line);border-radius:8px;background:#FCFBF7;font-size:14px;min-width:0}
+  .matrow .rm{border:none;background:transparent;color:var(--hazard);font-size:20px;font-weight:700;cursor:pointer}
+  .addrow{
+    width:100%;padding:11px;border:1.5px dashed var(--gold);background:transparent;color:var(--navy);
+    border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;margin-top:4px;
+  }
+
+  /* incident toggle */
+  .inctoggle{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:#FCFBF7;cursor:pointer;user-select:none}
+  .inctoggle.on{border-color:var(--hazard);background:#FBEFEA}
+  .incbox{width:26px;height:26px;border:2px solid var(--line);border-radius:7px;flex:0 0 26px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;background:#fff}
+  .inctoggle.on .incbox{background:var(--hazard);border-color:var(--hazard)}
+  .inclabel{font-weight:700;font-size:14.5px}
+  .inctoggle.on .inclabel{color:var(--hazard)}
+
+  /* photos */
+  .photogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .ph{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:4/3;border:1px solid var(--line)}
+  .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .ph .del{
+    position:absolute;top:4px;right:4px;width:26px;height:26px;border:none;border-radius:50%;
+    background:rgba(16,36,62,.85);color:#fff;font-weight:800;cursor:pointer;font-size:14px;line-height:1;
+  }
+  .photobtn{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;
+    border:1.5px solid var(--navy);background:var(--navy);color:#fff;border-radius:10px;
+    font-weight:700;font-size:14.5px;cursor:pointer;
+  }
+
+  /* primary actions */
+  .btn{
+    display:block;width:100%;padding:15px;border:none;border-radius:12px;
+    font-size:15.5px;font-weight:800;cursor:pointer;letter-spacing:.3px;
+  }
+  .btn-gold{background:var(--gold);color:var(--navy-deep)}
+  .btn-gold:active{background:#B8913E}
+  .btn-navy{background:var(--navy);color:#fff}
+  .btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+  .btn-danger{background:#FBEFEA;border:1.5px solid var(--hazard);color:var(--hazard)}
+  .btn+.btn{margin-top:10px}
+
+  /* ---------- Log list (the logbook) ---------- */
+  .logsheet{
+    position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:var(--radius);
+    margin-bottom:12px;overflow:hidden;cursor:pointer;
+    display:grid;grid-template-columns:14px 1fr;
+    box-shadow:0 1px 2px rgba(16,36,62,.05);
+  }
+  .logsheet .rail{background:var(--navy);position:relative}
+  .logsheet .rail::before,.logsheet .rail::after{
+    content:"";position:absolute;left:50%;transform:translateX(-50%);
+    width:6px;height:6px;border-radius:50%;background:var(--paper);
+  }
+  .logsheet .rail::before{top:16px}
+  .logsheet .rail::after{bottom:16px}
+  .logsheet .body{padding:13px 14px}
+  .logtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .logref{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.3px}
+  .logdate{font-weight:800;font-size:15.5px;color:var(--navy)}
+  .logmeta{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:12.5px;color:var(--muted)}
+  .logmeta b{color:var(--ink)}
+  .logwork{margin-top:8px;font-size:13.5px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .flag-incident{
+    display:inline-block;background:var(--hazard);color:#fff;font-size:10px;font-weight:800;
+    letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:4px;margin-top:8px;
+  }
+  .empty{
+    text-align:center;padding:44px 20px;color:var(--muted);
+  }
+  .empty .big{font-size:40px;margin-bottom:10px}
+  .empty p{margin:4px 0;font-size:14px;line-height:1.5}
+
+  /* ---------- Report ---------- */
+  .rangegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #reportPreview{margin-top:14px}
+  .repdoc{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px;
+  }
+  .rephead{border-bottom:3px solid var(--navy);padding-bottom:14px;margin-bottom:16px;position:relative}
+  .rephead .goldline{height:3px;background:var(--gold);position:absolute;bottom:-6px;left:0;width:64px}
+  .repco{font-weight:900;font-size:17px;letter-spacing:.5px;text-transform:uppercase;color:var(--navy)}
+  .reptag{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-top:2px}
+  .reptitle{font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-top:12px}
+  .repref{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:4px}
+  .repsec{margin:16px 0}
+  .repsec h4{
+    font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--navy);
+    border-bottom:1px solid var(--line);padding-bottom:5px;margin:0 0 8px;
+  }
+  .repday{margin-bottom:14px;padding-left:10px;border-left:3px solid var(--gold)}
+  .repday .d{font-weight:800;font-size:13.5px;color:var(--navy)}
+  .repday .m{font-size:11.5px;color:var(--muted);margin:2px 0 4px;font-family:var(--mono)}
+  .repday p{margin:4px 0;font-size:13px;line-height:1.5}
+  .reptable{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+  .reptable th{
+    text-align:left;background:var(--navy);color:#fff;padding:7px 8px;font-size:10.5px;
+    letter-spacing:1px;text-transform:uppercase;
+  }
+  .reptable td{padding:7px 8px;border-bottom:1px solid var(--line)}
+  .reptable tr:nth-child(even) td{background:#FAF8F2}
+  .repincident{background:#FBEFEA;border:1px solid var(--hazard);border-radius:8px;padding:10px 12px;font-size:12.5px;margin-top:6px}
+  .repincident b{color:var(--hazard)}
+  .repphotos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .repphotos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+  .signblock{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .signcell{border-top:1.5px solid var(--ink);padding-top:6px;font-size:11.5px}
+  .signcell .who{font-weight:700}
+  .signcell img{height:52px;display:block;margin-bottom:4px}
+  .repfoot{
+    margin-top:22px;border-top:1px solid var(--line);padding-top:10px;
+    font-size:10px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  }
+
+  /* signature pad */
+  .sigwrap{border:1.5px dashed var(--gold);border-radius:10px;background:#FCFBF7;position:relative}
+  #sigCanvas{width:100%;height:150px;display:block;touch-action:none;border-radius:10px}
+  .sighint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#C0BAA9;font-size:13px;pointer-events:none;letter-spacing:1px}
+  .sigtools{display:flex;gap:10px;margin-top:8px}
+  .sigtools button{flex:1;padding:10px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;cursor:pointer}
+
+  /* ---------- Tab bar ---------- */
+  nav.tabs{
+    position:fixed;bottom:0;left:0;right:0;z-index:30;
+    background:var(--navy-deep);border-top:2px solid var(--gold);
+    display:flex;justify-content:space-around;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  .tab{
+    flex:1;background:none;border:none;color:#8FA1B8;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;
+  }
+  .tab .ico{font-size:20px;line-height:1}
+  .tab .lbl{font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700}
+  .tab.active{color:var(--gold)}
+
+  /* toast */
+  #toast{
+    position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
+    background:var(--navy);color:#fff;padding:11px 20px;border-radius:999px;
+    font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:50;
+    border:1px solid var(--gold);white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+  .notice{
+    background:#FFF7E0;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;
+    font-size:12.5px;line-height:1.5;margin-bottom:14px;color:#6B5A22;
+  }
+
+  /* ---------- Print: only the report ---------- */
+  @media print{
+    body{background:#fff;padding:0}
+    header.app,nav.tabs,#toast,.no-print{display:none !important}
+    main{max-width:none;padding:0}
+    .view{display:none !important}
+    #view-report{display:block !important}
+    #view-report > .no-print{display:none !important}
+    .repdoc{border:none;border-radius:0;padding:0}
+    .repday,.repsec{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="brandrow">
+    <div class="brandmark">PGC</div>
+    <div>
+      <div class="brandname">Prime Groove Construction</div>
+      <div class="brandsub">Site Log · Excellence in Every Detail</div>
+    </div>
+  </div>
+  <div class="projline" id="projLine">No project set — open Settings to begin</div>
+</header>
+
+<main>
+
+  <!-- ============ TODAY / NEW LOG ============ -->
+  <section class="view active" id="view-today">
+    <h2 class="viewtitle"><span>Daily</span> site log</h2>
+    <div id="storageNotice"></div>
+
+    <div class="sheet">
+      <div class="fgroup">
+        <label class="fieldlabel" for="logDate">Date</label>
+        <input type="date" class="textinput" id="logDate">
+      </div>
+      <div class="fgroup">
+        <label class="fieldlabel">Weather</label>
+        <div class="chips" id="weatherChips"></div>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <label class="fieldlabel">Workforce on site</label>
+      <div id="wfRows"></div>
+      <div class="wf-total"><span>Total on site</span><span class="n" id="wfTotal">0</span></div>
+    </div>
+
+    <div class="sheet">
+      <div class="fgroup">
+        <label class="fieldlabel" for="workDone">Work carried out today</label>
+        <textarea class="textinput" id="workDone" placeholder="e.g. Casting of first floor slab completed. Blockwork on Prototype B classrooms up to lintel level…"></textarea>
+      </div>
+      <div class="fgroup">
+        <label class="fieldlabel">Materials received</label>
+        <div id="matRows"></div>
+        <button class="addrow" onclick="addMatRow()">+ Add material</button>
+      </div>
+      <div class="fgroup">
+        <label class="fieldlabel" for="issues">Issues / HSE observations</label>
+        <textarea class="textinput" id="issues" placeholder="Delays, safety observations, visitors, instructions received…"></textarea>
+      </div>
+      <div class="inctoggle" id="incToggle" onclick="toggleIncident()">
+        <div class="incbox" id="incBox"></div>
+        <div class="inclabel">Report a safety incident on this date</div>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <label class="fieldlabel">Site photos</label>
+      <button class="photobtn" onclick="document.getElementById('photoInput').click()">📷 Add photo</button>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" multiple style="display:none" onchange="handlePhotos(this)">
+      <div class="photogrid" id="photoGrid"></div>
+    </div>
+
+    <button class="btn btn-gold" onclick="saveLog()" id="saveBtn">Save today's log</button>
+    <button class="btn btn-ghost" id="cancelEditBtn" style="display:none" onclick="cancelEdit()">Cancel editing</button>
+  </section>
+
+  <!-- ============ LOGS ============ -->
+  <section class="view" id="view-logs">
+    <h2 class="viewtitle"><span>Site</span> logbook</h2>
+    <div id="logList"></div>
+  </section>
+
+  <!-- ============ REPORT ============ -->
+  <section class="view" id="view-report">
+    <div class="no-print">
+      <h2 class="viewtitle"><span>Weekly</span> report</h2>
+      <div class="sheet">
+        <div class="rangegrid">
+          <div>
+            <label class="fieldlabel" for="repFrom">From</label>
+            <input type="date" class="textinput" id="repFrom">
+          </div>
+          <div>
+            <label class="fieldlabel" for="repTo">To</label>
+            <input type="date" class="textinput" id="repTo">
+          </div>
+        </div>
+        <div style="margin-top:14px">
+          <label class="fieldlabel">Supervisor sign-off</label>
+          <div class="sigwrap">
+            <canvas id="sigCanvas"></canvas>
+            <div class="sighint" id="sigHint">SIGN HERE</div>
+          </div>
+          <div class="sigtools">
+            <button onclick="clearSig()">Clear signature</button>
+          </div>
+        </div>
+        <div style="margin-top:14px">
+          <button class="btn btn-navy" onclick="buildReport()">Build report</button>
+          <button class="btn btn-gold" onclick="window.print()" id="printBtn" style="display:none">Print / Save as PDF</button>
+        </div>
+      </div>
+    </div>
+    <div id="reportPreview"></div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="view" id="view-settings">
+    <h2 class="viewtitle"><span>Project</span> settings</h2>
+    <div class="sheet">
+      <div class="fgroup">
+        <label class="fieldlabel" for="setProject">Project name</label>
+        <input class="textinput" id="setProject" placeholder="e.g. GSS Gwarzo Renovation">
+      </div>
+      <div class="fgroup">
+        <label class="fieldlabel" for="setLocation">Site location</label>
+        <input class="textinput" id="setLocation" placeholder="e.g. Gwarzo LGA, Kano State">
+      </div>
+      <div class="fgroup">
+        <label class="fieldlabel" for="setSupervisor">Site supervisor</label>
+        <input class="textinput" id="setSupervisor" placeholder="Full name">
+      </div>
+      <button class="btn btn-navy" onclick="saveSettings()">Save settings</button>
+    </div>
+
+    <div class="sheet">
+      <label class="fieldlabel">Data — send to head office</label>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5;margin:4px 0 12px">
+        Export creates a data file you can share on WhatsApp. Head office imports it into their master copy — no internet needed on site.
+      </p>
+      <button class="btn btn-gold" onclick="exportData()">Export data file</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('importInput').click()">Import data file</button>
+      <input type="file" id="importInput" accept=".json,application/json" style="display:none" onchange="importData(this)">
+      <button class="btn btn-danger" onclick="wipeData()" style="margin-top:10px">Erase all data on this device</button>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabs">
+  <button class="tab active" data-view="today" onclick="switchView('today')"><span class="ico">✎</span><span class="lbl">Today</span></button>
+  <button class="tab" data-view="logs" onclick="switchView('logs')"><span class="ico">▤</span><span class="lbl">Logbook</span></button>
+  <button class="tab" data-view="report" onclick="switchView('report')"><span class="ico">⎙</span><span class="lbl">Report</span></button>
+  <button class="tab" data-view="settings" onclick="switchView('settings')"><span class="ico">⚙</span><span class="lbl">Settings</span></button>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+/* ================================================================
+   PGC SITE LOG — single-file offline site reporting
+   Prime Groove Construction Ltd · Excellence in Every Detail
+   ================================================================ */
+
+/* ---------- storage shim: localStorage when available, memory fallback ---------- */
+var store = (function(){
+  var mem = {};
+  var persistent = false;
+  try{
+    var t = "__pgc_test__";
+    window.localStorage.setItem(t, "1");
+    window.localStorage.removeItem(t);
+    persistent = true;
+  }catch(e){ persistent = false; }
+  return {
+    persistent: persistent,
+    get: function(k){
+      if(persistent){ try{ return localStorage.getItem(k); }catch(e){ return mem[k]||null; } }
+      return (k in mem) ? mem[k] : null;
+    },
+    set: function(k,v){
+      if(persistent){ try{ localStorage.setItem(k,v); return true; }catch(e){ mem[k]=v; return false; } }
+      mem[k]=v; return true;
+    },
+    remove: function(k){
+      if(persistent){ try{ localStorage.removeItem(k); }catch(e){} }
+      delete mem[k];
+    }
+  };
+})();
+
+var KEY_SETTINGS = "pgc_sitelog_settings";
+var KEY_LOGS = "pgc_sitelog_logs";
+
+var TRADES = ["Masons","Carpenters","Iron benders","Labourers","Plumbers / Electricians","Others"];
+var WEATHER = [
+  {id:"sunny", label:"☀️ Sunny"},
+  {id:"cloudy", label:"⛅ Cloudy"},
+  {id:"rain", label:"🌧️ Rain"},
+  {id:"harmattan", label:"🌫️ Harmattan"},
+  {id:"windy", label:"🌬️ Windy"}
+];
+var WEATHER_LABELS = {};
+WEATHER.forEach(function(w){ WEATHER_LABELS[w.id] = w.label; });
+
+var state = {
+  settings: { project:"", location:"", supervisor:"" },
+  logs: [],           // [{id, ref, date, weather, workforce:{}, work, materials:[], issues, incident, photos:[]}]
+  editingId: null,
+  draft: { weather:"sunny", incident:false, photos:[], workforce:{} }
+};
+
+/* ---------- utils ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function toast(msg){
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._h);
+  t._h = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+function todayISO(){
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function fmtDate(iso){
+  if(!iso) return "";
+  var p = iso.split("-");
+  var d = new Date(+p[0], +p[1]-1, +p[2]);
+  var days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  return days[d.getDay()] + ", " + d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
+}
+function fmtDateShort(iso){
+  if(!iso) return "";
+  var p = iso.split("-");
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return (+p[2]) + " " + months[+p[1]-1] + " " + p[0];
+}
+function nextRef(){
+  var year = new Date().getFullYear();
+  var max = 0;
+  state.logs.forEach(function(l){
+    var m = /\/(\d{4})\/(\d{3})$/.exec(l.ref||"");
+    if(m && +m[1] === year) max = Math.max(max, +m[2]);
+  });
+  return "PGC/SITE/LOG/" + year + "/" + String(max+1).padStart(3,"0");
+}
+
+/* ---------- persistence ---------- */
+function loadAll(){
+  try{
+    var s = store.get(KEY_SETTINGS);
+    if(s) state.settings = JSON.parse(s);
+  }catch(e){}
+  try{
+    var l = store.get(KEY_LOGS);
+    if(l) state.logs = JSON.parse(l);
+  }catch(e){}
+}
+function persist(){
+  var ok1 = store.set(KEY_SETTINGS, JSON.stringify(state.settings));
+  var ok2 = store.set(KEY_LOGS, JSON.stringify(state.logs));
+  if(!(ok1 && ok2)){
+    toast("Storage is full — remove some photos or export & erase old logs");
+  }
+}
+
+/* ---------- header ---------- */
+function renderHeader(){
+  var s = state.settings;
+  var el = $("projLine");
+  if(s.project){
+    el.innerHTML = "<b>" + esc(s.project) + "</b>" +
+      (s.location ? " · " + esc(s.location) : "") +
+      (s.supervisor ? " · Supv: " + esc(s.supervisor) : "");
+  }else{
+    el.textContent = "No project set — open Settings to begin";
+  }
+}
+
+/* ---------- view switching ---------- */
+function switchView(name){
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+  $("view-" + name).classList.add("active");
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.classList.toggle("active", t.getAttribute("data-view") === name);
+  });
+  if(name === "logs") renderLogList();
+  if(name === "report") initSigCanvas();
+  window.scrollTo(0,0);
+}
+
+/* ---------- weather chips ---------- */
+function renderWeather(){
+  var box = $("weatherChips");
+  box.innerHTML = "";
+  WEATHER.forEach(function(w){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (state.draft.weather === w.id ? " sel" : "");
+    b.textContent = w.label;
+    b.onclick = function(){ state.draft.weather = w.id; renderWeather(); };
+    box.appendChild(b);
+  });
+}
+
+/* ---------- workforce ---------- */
+function renderWorkforce(){
+  var box = $("wfRows");
+  box.innerHTML = "";
+  TRADES.forEach(function(t){
+    var n = state.draft.workforce[t] || 0;
+    var row = document.createElement("div");
+    row.className = "wf";
+    row.innerHTML =
+      '<span class="trade">' + esc(t) + '</span>' +
+      '<span class="stepper">' +
+        '<button type="button" aria-label="fewer ' + esc(t) + '">−</button>' +
+        '<span class="num">' + n + '</span>' +
+        '<button type="button" aria-label="more ' + esc(t) + '">+</button>' +
+      '</span>';
+    var btns = row.querySelectorAll("button");
+    btns[0].onclick = function(){ bumpWf(t,-1); };
+    btns[1].onclick = function(){ bumpWf(t,+1); };
+    box.appendChild(row);
+  });
+  updateWfTotal();
+}
+function bumpWf(trade, d){
+  var n = (state.draft.workforce[trade]||0) + d;
+  state.draft.workforce[trade] = Math.max(0, Math.min(999, n));
+  renderWorkforce();
+}
+function updateWfTotal(){
+  var total = 0;
+  TRADES.forEach(function(t){ total += state.draft.workforce[t]||0; });
+  $("wfTotal").textContent = total;
+}
+
+/* ---------- materials ---------- */
+function addMatRow(item, qty, unit){
+  var box = $("matRows");
+  var row = document.createElement("div");
+  row.className = "matrow";
+  row.innerHTML =
+    '<input placeholder="Item e.g. Cement" value="' + esc(item||"") + '">' +
+    '<input placeholder="Qty" inputmode="decimal" value="' + esc(qty||"") + '">' +
+    '<input placeholder="Unit e.g. bags" value="' + esc(unit||"") + '">' +
+    '<button type="button" class="rm" aria-label="remove material">×</button>';
+  row.querySelector(".rm").onclick = function(){ row.remove(); };
+  box.appendChild(row);
+}
+function readMaterials(){
+  var out = [];
+  document.querySelectorAll("#matRows .matrow").forEach(function(r){
+    var ins = r.querySelectorAll("input");
+    var item = ins[0].value.trim(), qty = ins[1].value.trim(), unit = ins[2].value.trim();
+    if(item) out.push({item:item, qty:qty, unit:unit});
+  });
+  return out;
+}
+
+/* ---------- incident toggle ---------- */
+function toggleIncident(){
+  state.draft.incident = !state.draft.incident;
+  syncIncident();
+}
+function syncIncident(){
+  $("incToggle").classList.toggle("on", state.draft.incident);
+  $("incBox").textContent = state.draft.incident ? "!" : "";
+}
+
+/* ---------- photos (compressed to keep storage small) ---------- */
+function handlePhotos(input){
+  var files = Array.prototype.slice.call(input.files || []);
+  input.value = "";
+  if(!files.length) return;
+  var room = 6 - state.draft.photos.length;
+  if(room <= 0){ toast("Maximum 6 photos per day"); return; }
+  files.slice(0, room).forEach(function(f){ compressPhoto(f); });
+}
+function compressPhoto(file){
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var MAX = 900;
+      var w = img.width, h = img.height;
+      if(w > h && w > MAX){ h = Math.round(h * MAX / w); w = MAX; }
+      else if(h >= w && h > MAX){ w = Math.round(w * MAX / h); h = MAX; }
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      state.draft.photos.push(c.toDataURL("image/jpeg", 0.6));
+      renderPhotos();
+    };
+    img.onerror = function(){ toast("Could not read that image"); };
+    img.src = reader.result;
+  };
+  reader.onerror = function(){ toast("Could not read that image"); };
+  reader.readAsDataURL(file);
+}
+function renderPhotos(){
+  var g = $("photoGrid");
+  g.innerHTML = "";
+  state.draft.photos.forEach(function(src, i){
+    var d = document.createElement("div");
+    d.className = "ph";
+    var im = document.createElement("img");
+    im.src = src; im.alt = "Site photo " + (i+1);
+    var del = document.createElement("button");
+    del.className = "del"; del.textContent = "×"; del.setAttribute("aria-label","remove photo");
+    del.onclick = function(){ state.draft.photos.splice(i,1); renderPhotos(); };
+    d.appendChild(im); d.appendChild(del);
+    g.appendChild(d);
+  });
+}
+
+/* ---------- save / edit log ---------- */
+function saveLog(){
+  var date = $("logDate").value;
+  if(!date){ toast("Pick a date first"); return; }
+  var work = $("workDone").value.trim();
+  if(!work){ toast("Describe the work carried out"); return; }
+
+  var entry = {
+    id: state.editingId || ("log_" + Date.now()),
+    ref: null,
+    date: date,
+    weather: state.draft.weather,
+    workforce: JSON.parse(JSON.stringify(state.draft.workforce)),
+    work: work,
+    materials: readMaterials(),
+    issues: $("issues").value.trim(),
+    incident: state.draft.incident,
+    photos: state.draft.photos.slice(),
+    created: Date.now()
+  };
+
+  if(state.editingId){
+    var idx = state.logs.findIndex(function(l){ return l.id === state.editingId; });
+    if(idx >= 0){ entry.ref = state.logs[idx].ref; entry.created = state.logs[idx].created; state.logs[idx] = entry; }
+    toast("Log updated — " + entry.ref);
+  }else{
+    entry.ref = nextRef();
+    state.logs.push(entry);
+    toast("Saved — " + entry.ref);
+  }
+  state.logs.sort(function(a,b){ return a.date < b.date ? 1 : -1; });
+  persist();
+  resetForm();
+  switchView("logs");
+}
+function resetForm(){
+  state.editingId = null;
+  state.draft = { weather:"sunny", incident:false, photos:[], workforce:{} };
+  $("logDate").value = todayISO();
+  $("workDone").value = "";
+  $("issues").value = "";
+  $("matRows").innerHTML = "";
+  $("saveBtn").textContent = "Save today's log";
+  $("cancelEditBtn").style.display = "none";
+  renderWeather(); renderWorkforce(); renderPhotos(); syncIncident();
+}
+function cancelEdit(){ resetForm(); toast("Edit cancelled"); }
+function editLog(id){
+  var l = state.logs.find(function(x){ return x.id === id; });
+  if(!l) return;
+  state.editingId = id;
+  state.draft = {
+    weather: l.weather || "sunny",
+    incident: !!l.incident,
+    photos: (l.photos||[]).slice(),
+    workforce: JSON.parse(JSON.stringify(l.workforce||{}))
+  };
+  $("logDate").value = l.date;
+  $("workDone").value = l.work || "";
+  $("issues").value = l.issues || "";
+  $("matRows").innerHTML = "";
+  (l.materials||[]).forEach(function(m){ addMatRow(m.item, m.qty, m.unit); });
+  $("saveBtn").textContent = "Update this log";
+  $("cancelEditBtn").style.display = "block";
+  renderWeather(); renderWorkforce(); renderPhotos(); syncIncident();
+  switchView("today");
+  toast("Editing " + (l.ref||fmtDateShort(l.date)));
+}
+function deleteLog(id){
+  var l = state.logs.find(function(x){ return x.id === id; });
+  if(!l) return;
+  if(!confirm("Delete the log for " + fmtDateShort(l.date) + "? This cannot be undone on this device.")) return;
+  state.logs = state.logs.filter(function(x){ return x.id !== id; });
+  persist();
+  renderLogList();
+  toast("Log deleted");
+}
+
+/* ---------- log list ---------- */
+function renderLogList(){
+  var box = $("logList");
+  if(!state.logs.length){
+    box.innerHTML =
+      '<div class="empty">' +
+        '<div class="big">▤</div>' +
+        '<p><b>The logbook is empty.</b></p>' +
+        '<p>Save your first daily log from the Today tab and it will appear here as a numbered log sheet.</p>' +
+      '</div>';
+    return;
+  }
+  box.innerHTML = "";
+  state.logs.forEach(function(l){
+    var total = 0;
+    TRADES.forEach(function(t){ total += (l.workforce && l.workforce[t]) || 0; });
+    var card = document.createElement("div");
+    card.className = "logsheet";
+    card.innerHTML =
+      '<div class="rail"></div>' +
+      '<div class="body">' +
+        '<div class="logtop">' +
+          '<span class="logdate">' + esc(fmtDateShort(l.date)) + '</span>' +
+          '<span class="logref">' + esc(l.ref||"") + '</span>' +
+        '</div>' +
+        '<div class="logmeta">' +
+          '<span>' + esc(WEATHER_LABELS[l.weather]||"") + '</span>' +
+          '<span>Workforce <b>' + total + '</b></span>' +
+          '<span>Photos <b>' + (l.photos?l.photos.length:0) + '</b></span>' +
+        '</div>' +
+        '<div class="logwork">' + esc(l.work||"") + '</div>' +
+        (l.incident ? '<span class="flag-incident">⚠ Incident reported</span>' : '') +
+        '<div style="display:flex;gap:10px;margin-top:10px">' +
+          '<button class="btn btn-ghost" style="padding:9px;font-size:13px" data-act="edit">Edit</button>' +
+          '<button class="btn btn-ghost" style="padding:9px;font-size:13px;color:var(--hazard);border-color:var(--hazard)" data-act="del">Delete</button>' +
+        '</div>' +
+      '</div>';
+    card.querySelector('[data-act="edit"]').onclick = function(ev){ ev.stopPropagation(); editLog(l.id); };
+    card.querySelector('[data-act="del"]').onclick = function(ev){ ev.stopPropagation(); deleteLog(l.id); };
+    box.appendChild(card);
+  });
+}
+
+/* ---------- signature pad ---------- */
+var sig = { canvas:null, ctx:null, drawing:false, dirty:false, ready:false };
+function initSigCanvas(){
+  var c = $("sigCanvas");
+  if(sig.ready){ return; }
+  sig.canvas = c;
+  var dpr = window.devicePixelRatio || 1;
+  var rect = c.getBoundingClientRect();
+  c.width = Math.max(1, Math.round(rect.width * dpr));
+  c.height = Math.max(1, Math.round(150 * dpr));
+  sig.ctx = c.getContext("2d");
+  sig.ctx.scale(dpr, dpr);
+  sig.ctx.lineWidth = 2.2;
+  sig.ctx.lineCap = "round";
+  sig.ctx.lineJoin = "round";
+  sig.ctx.strokeStyle = "#10243E";
+  sig.ready = true;
+
+  function pos(ev){
+    var r = c.getBoundingClientRect();
+    var p = (ev.touches && ev.touches[0]) || ev;
+    return { x: p.clientX - r.left, y: p.clientY - r.top };
+  }
+  function start(ev){ ev.preventDefault(); sig.drawing = true; var p = pos(ev); sig.ctx.beginPath(); sig.ctx.moveTo(p.x, p.y); }
+  function move(ev){
+    if(!sig.drawing) return;
+    ev.preventDefault();
+    var p = pos(ev);
+    sig.ctx.lineTo(p.x, p.y);
+    sig.ctx.stroke();
+    if(!sig.dirty){ sig.dirty = true; $("sigHint").style.display = "none"; }
+  }
+  function end(){ sig.drawing = false; }
+
+  c.addEventListener("mousedown", start);
+  c.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", end);
+  c.addEventListener("touchstart", start, {passive:false});
+  c.addEventListener("touchmove", move, {passive:false});
+  c.addEventListener("touchend", end);
+}
+function clearSig(){
+  if(!sig.ready) return;
+  sig.ctx.save();
+  sig.ctx.setTransform(1,0,0,1,0,0);
+  sig.ctx.clearRect(0,0,sig.canvas.width,sig.canvas.height);
+  sig.ctx.restore();
+  sig.dirty = false;
+  $("sigHint").style.display = "flex";
+}
+
+/* ---------- report ---------- */
+function buildReport(){
+  var from = $("repFrom").value, to = $("repTo").value;
+  if(!from || !to){ toast("Choose both dates"); return; }
+  if(from > to){ var t = from; from = to; to = t; }
+  var logs = state.logs.filter(function(l){ return l.date >= from && l.date <= to; })
+                       .slice().sort(function(a,b){ return a.date > b.date ? 1 : -1; });
+  if(!logs.length){ toast("No logs in that date range"); return; }
+
+  var s = state.settings;
+  var year = new Date().getFullYear();
+  var repRef = "PGC/SITE/RPT/" + year + "/" + fmtRefDate(to);
+
+  /* aggregates */
+  var totalDays = logs.length;
+  var peak = 0, sum = 0, incidents = 0;
+  var matAgg = {};
+  logs.forEach(function(l){
+    var t = 0;
+    TRADES.forEach(function(tr){ t += (l.workforce && l.workforce[tr])||0; });
+    peak = Math.max(peak, t); sum += t;
+    if(l.incident) incidents++;
+    (l.materials||[]).forEach(function(m){
+      var k = (m.item||"").toLowerCase() + "|" + (m.unit||"").toLowerCase();
+      if(!matAgg[k]) matAgg[k] = { item:m.item, unit:m.unit, qty:0, numeric:true };
+      var q = parseFloat(m.qty);
+      if(isNaN(q)){ matAgg[k].numeric = false; } else { matAgg[k].qty += q; }
+    });
+  });
+
+  var html = '<div class="repdoc">';
+
+  /* head */
+  html += '<div class="rephead">' +
+    '<div class="repco">Prime Groove Construction Ltd</div>' +
+    '<div class="reptag">Excellence in Every Detail</div>' +
+    '<div class="reptitle">Weekly Site Progress Report</div>' +
+    '<div class="repref">Ref: ' + esc(repRef) + ' · Period: ' + esc(fmtDateShort(from)) + ' – ' + esc(fmtDateShort(to)) + '</div>' +
+    '<div class="goldline"></div>' +
+  '</div>';
+
+  /* project block */
+  html += '<div class="repsec"><h4>Project</h4>' +
+    '<p style="margin:2px 0;font-size:13px"><b>' + esc(s.project||"—") + '</b></p>' +
+    '<p style="margin:2px 0;font-size:12.5px;color:#6B7280">' + esc(s.location||"") + '</p>' +
+    '<p style="margin:6px 0 0;font-size:12.5px">Site supervisor: <b>' + esc(s.supervisor||"—") + '</b></p>' +
+  '</div>';
+
+  /* summary */
+  html += '<div class="repsec"><h4>Summary</h4>' +
+    '<table class="reptable"><tr><th>Days logged</th><th>Peak workforce</th><th>Avg workforce</th><th>Incidents</th></tr>' +
+    '<tr><td>' + totalDays + '</td><td>' + peak + '</td><td>' + Math.round(sum/totalDays) + '</td>' +
+    '<td>' + (incidents ? '<b style="color:#B4452F">' + incidents + '</b>' : '0') + '</td></tr></table>' +
+  '</div>';
+
+  /* daily entries */
+  html += '<div class="repsec"><h4>Daily Record</h4>';
+  logs.forEach(function(l){
+    var t = 0;
+    TRADES.forEach(function(tr){ t += (l.workforce && l.workforce[tr])||0; });
+    var wfBits = TRADES.filter(function(tr){ return (l.workforce&&l.workforce[tr])>0; })
+                       .map(function(tr){ return tr + " " + l.workforce[tr]; }).join(" · ");
+    html += '<div class="repday">' +
+      '<div class="d">' + esc(fmtDate(l.date)) + '</div>' +
+      '<div class="m">' + esc(l.ref||"") + ' · ' + esc(WEATHER_LABELS[l.weather]||"") + ' · On site: ' + t + (wfBits ? ' (' + esc(wfBits) + ')' : '') + '</div>' +
+      '<p>' + esc(l.work||"") + '</p>' +
+      (l.issues ? '<p style="color:#6B7280"><i>Notes: ' + esc(l.issues) + '</i></p>' : '') +
+      (l.incident ? '<div class="repincident"><b>⚠ Safety incident reported.</b> See notes above; full incident report to follow per PGC HSE Policy.</div>' : '') +
+      ((l.photos && l.photos.length) ?
+        '<div class="repphotos">' + l.photos.map(function(p){ return '<img src="' + p + '" alt="Site photo">'; }).join("") + '</div>' : '') +
+    '</div>';
+  });
+  html += '</div>';
+
+  /* materials */
+  var matKeys = Object.keys(matAgg);
+  if(matKeys.length){
+    html += '<div class="repsec"><h4>Materials Received (Period Total)</h4>' +
+      '<table class="reptable"><tr><th>Item</th><th>Quantity</th><th>Unit</th></tr>';
+    matKeys.forEach(function(k){
+      var m = matAgg[k];
+      html += '<tr><td>' + esc(m.item) + '</td><td>' + (m.numeric ? esc(String(m.qty)) : 'see daily logs') + '</td><td>' + esc(m.unit||"—") + '</td></tr>';
+    });
+    html += '</table></div>';
+  }
+
+  /* signatures */
+  var sigImg = (sig.ready && sig.dirty) ? sig.canvas.toDataURL("image/png") : null;
+  html += '<div class="signblock">' +
+    '<div class="signcell">' + (sigImg ? '<img src="' + sigImg + '" alt="Signature">' : '<div style="height:52px"></div>') +
+      '<div class="who">' + esc(s.supervisor||"Site Supervisor") + '</div><div>Site Supervisor</div><div>' + esc(fmtDateShort(todayISO())) + '</div></div>' +
+    '<div class="signcell"><div style="height:52px"></div><div class="who">&nbsp;</div><div>Reviewed — Head Office</div><div>Date: ______________</div></div>' +
+  '</div>';
+
+  /* footer */
+  html += '<div class="repfoot">' +
+    '<span>Prime Groove Construction Ltd · RC 6861816</span>' +
+    '<span>info@primegrooveco.com · www.primegrooveco.com</span>' +
+  '</div>';
+
+  html += '</div>';
+
+  $("reportPreview").innerHTML = html;
+  $("printBtn").style.display = "block";
+  toast("Report ready — review below, then print or save as PDF");
+}
+function fmtRefDate(iso){
+  var p = iso.split("-");
+  return "W" + p[1] + p[2];
+}
+
+/* ---------- settings ---------- */
+function saveSettings(){
+  state.settings.project = $("setProject").value.trim();
+  state.settings.location = $("setLocation").value.trim();
+  state.settings.supervisor = $("setSupervisor").value.trim();
+  persist();
+  renderHeader();
+  toast("Settings saved");
+}
+function fillSettings(){
+  $("setProject").value = state.settings.project||"";
+  $("setLocation").value = state.settings.location||"";
+  $("setSupervisor").value = state.settings.supervisor||"";
+}
+
+/* ---------- export / import / wipe ---------- */
+function exportData(){
+  var payload = {
+    app: "pgc-site-log",
+    version: 1,
+    exported: new Date().toISOString(),
+    settings: state.settings,
+    logs: state.logs
+  };
+  var blob = new Blob([JSON.stringify(payload)], {type:"application/json"});
+  var a = document.createElement("a");
+  var proj = (state.settings.project||"site").replace(/[^A-Za-z0-9]+/g,"_").slice(0,30);
+  a.href = URL.createObjectURL(blob);
+  a.download = "PGC_" + proj + "_" + todayISO() + ".json";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  toast("Data file created — share it on WhatsApp to head office");
+}
+function importData(input){
+  var f = input.files && input.files[0];
+  input.value = "";
+  if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(reader.result);
+      if(data.app !== "pgc-site-log" || !Array.isArray(data.logs)) throw new Error("bad file");
+      var added = 0, updated = 0;
+      data.logs.forEach(function(inc){
+        var idx = state.logs.findIndex(function(l){ return l.id === inc.id; });
+        if(idx >= 0){ state.logs[idx] = inc; updated++; }
+        else { state.logs.push(inc); added++; }
+      });
+      if(data.settings && !state.settings.project) state.settings = data.settings;
+      state.logs.sort(function(a,b){ return a.date < b.date ? 1 : -1; });
+      persist();
+      renderHeader();
+      renderLogList();
+      toast("Imported: " + added + " new, " + updated + " updated");
+    }catch(e){
+      toast("That file is not a PGC site data file");
+    }
+  };
+  reader.readAsText(f);
+}
+function wipeData(){
+  if(!confirm("Erase ALL logs and settings on this device? Export a data file first if you need a backup.")) return;
+  if(!confirm("Final confirmation — erase everything?")) return;
+  store.remove(KEY_SETTINGS);
+  store.remove(KEY_LOGS);
+  state.settings = {project:"",location:"",supervisor:""};
+  state.logs = [];
+  renderHeader(); fillSettings(); renderLogList(); resetForm();
+  toast("All data erased");
+}
+
+/* ---------- boot ---------- */
+loadAll();
+renderHeader();
+fillSettings();
+resetForm();
+$("repTo").value = todayISO();
+(function(){
+  var d = new Date(); d.setDate(d.getDate()-6);
+  $("repFrom").value = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+})();
+if(!store.persistent){
+  $("storageNotice").innerHTML =
+    '<div class="notice"><b>Preview mode:</b> saving is disabled in this window. ' +
+    'Download the file and open it on a phone or computer — everything will then save automatically, fully offline.</div>';
+}
+
+/* register service worker for offline app install (works only when hosted over https) */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(function(){});
+}
+</script>
+</body>
+</html>
